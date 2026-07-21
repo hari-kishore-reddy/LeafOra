@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeafOra — Shopping Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            min-height:100vh; font-family:var(--font-body); position:relative; overflow-x:hidden;
+            background:#dcefd4;
+        }
+        .bg-orb {
+            position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+            filter:blur(80px); animation:orbPulse 8s ease-in-out infinite alternate;
+        }
+        .bg-orb:nth-child(1) { width:400px; height:400px; top:-120px; right:-80px; background:rgba(82,183,136,0.12); }
+        .bg-orb:nth-child(2) { width:350px; height:350px; bottom:-100px; left:-100px; background:rgba(45,138,94,0.08); animation-delay:-3s; }
+        @keyframes orbPulse { 0%{transform:translate(0,0)scale(1)} 100%{transform:translate(20px,-20px)scale(1.1)} }
+
+        .cart-page { max-width:1140px; margin:0 auto; padding:100px 24px 60px; position:relative; z-index:2; }
+
+        /* Free shipping progress bar */
+        .shipping-progress-card {
+            background: rgba(255,255,255,0.7); backdrop-filter: blur(20px);
+            border: 1px solid rgba(82,183,136,0.25); border-radius: 16px; padding: 16px 24px;
+            margin-bottom: 24px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .shipping-text { font-size: 0.88rem; font-weight: 600; color: #1a2a1a; display: flex; justify-content: space-between; }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2d6a4f, #52b788); transition: width 0.5s ease; }
+
+        .cart-header {
+            display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+            margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid rgba(26,107,71,0.1);
+        }
+        .cart-header h1 { font-family:var(--font-hand); font-size:2.4rem; color:#0a1a0a; font-weight:400; }
+        .cart-header h1 span { color:#1a6b47; }
+
+        .cart-layout { display:grid; grid-template-columns:1fr 380px; gap:32px; align-items:start; }
+
+        .cart-items { display:flex; flex-direction:column; gap:14px; }
+
+        .cart-item {
+            display:grid; grid-template-columns:3fr 1fr 1fr 1fr 40px; gap:12px; align-items:center;
+            padding:16px 20px; background:rgba(255,255,255,0.7); backdrop-filter:blur(20px);
+            border:1px solid rgba(255,255,255,0.5); border-radius:16px; box-shadow:0 4px 20px rgba(0,0,0,0.04);
+            transition:all 0.3s ease;
+        }
+        .cart-item:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,0,0,0.08); }
+
+        .cart-item-product { display:flex; gap:14px; align-items:center; }
+        .cart-item-thumb { width:64px; height:64px; border-radius:12px; object-fit:cover; flex-shrink:0; }
+        .cart-item-details h3 { font-size:1.05rem; font-weight:600; color:#1a2a1a; margin-bottom:2px; }
+        .cart-item-details p { font-size:0.78rem; color:#666; }
+
+        .cart-item-price { font-size:0.92rem; color:#555; font-weight:500; }
+        .cart-item-subtotal { font-size:1rem; font-weight:700; color:#1a6b47; }
+
+        .cart-qty {
+            display:inline-flex; align-items:center; gap:0;
+            background:#ffffff; border:1px solid rgba(82,183,136,0.3); border-radius:8px; overflow:hidden;
+        }
+        .cart-qty button {
+            width:30px; height:30px; border:none; background:transparent;
+            color:#1a6b47; font-size:1.1rem; font-weight:600; cursor:pointer;
+        }
+        .cart-qty button:hover { background:rgba(82,183,136,0.15); }
+        .cart-qty .qty-value { min-width:32px; text-align:center; font-size:0.85rem; font-weight:600; }
+
+        .cart-item-remove {
+            width:32px; height:32px; border-radius:50%; border:none; background:rgba(239,68,68,0.1);
+            color:#ef4444; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+            transition:all 0.2s ease;
+        }
+        .cart-item-remove:hover { background:#ef4444; color:#ffffff; }
+
+        /* Cart Summary Card */
+        .cart-summary {
+            background:#0d2818; border-radius:20px; padding:28px; color:#ffffff;
+            border:1px solid rgba(255,255,255,0.06); box-shadow:0 20px 60px rgba(0,0,0,0.2);
+            position:sticky; top:100px;
+        }
+        .cart-summary h3 { font-family:var(--font-hand); font-size:1.5rem; color:#e8f0e4; margin-bottom:16px; font-weight:400; }
+
+        .summary-row { display:flex; justify-content:space-between; padding:10px 0; font-size:0.88rem; color:rgba(255,255,255,0.6); }
+        .summary-row.total {
+            border-top:1px solid rgba(255,255,255,0.1); margin-top:10px; padding-top:16px;
+            font-size:1.1rem; font-weight:700; color:#ffffff;
+        }
+        .summary-row.total span:last-child { color:#52b788; font-size:1.25rem; }
+
+        .coupon-box { margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06); }
+        .coupon-row { display:flex; gap:8px; }
+        .coupon-row input {
+            flex:1; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.1);
+            background:rgba(255,255,255,0.05); color:#fff; font-size:0.85rem; outline:none;
+        }
+        .coupon-row button {
+            padding:10px 16px; border-radius:8px; border:none; background:#52b788; color:#0d2818;
+            font-size:0.82rem; font-weight:600; cursor:pointer;
+        }
+        .coupon-msg { font-size:0.75rem; margin-top:6px; color:#52b788; }
+
+        .btn-checkout {
+            width:100%; padding:14px; border-radius:10px; font-size:0.95rem; font-weight:600;
+            cursor:pointer; border:none; transition:all 0.3s ease;
+            background:linear-gradient(135deg,#52b788 0%,#2d6a4f 100%); color:#ffffff;
+            margin-top:20px; box-shadow:0 4px 20px rgba(82,183,136,0.3);
+        }
+        .btn-checkout:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(82,183,136,0.4); }
+
+        /* Checkout Modal */
+        .modal-overlay {
+            position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px);
+            z-index:9999; display:flex; align-items:center; justify-content:center;
+            opacity:0; pointer-events:none; transition:all 0.3s ease;
+        }
+        .modal-overlay.show { opacity:1; pointer-events:all; }
+        .modal-card {
+            background:#ffffff; border-radius:20px; padding:32px; max-width:480px; width:90%;
+            box-shadow:0 20px 60px rgba(0,0,0,0.3); text-align:center;
+        }
+        .modal-card h3 { font-family:var(--font-hand); font-size:2rem; color:#1a6b47; margin-bottom:8px; }
+        .modal-card p { color:#666; font-size:0.9rem; margin-bottom:20px; }
+
+        @media (max-width:900px) {
+            .cart-layout { grid-template-columns:1fr; }
+            .cart-item { grid-template-columns:1fr 1fr; gap:10px; }
+            .cart-item-product { grid-column:1/-1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">&#127793;</span>
+                <span class="logo-text">Leaf<span class="logo-highlight">Ora</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="category.html" class="nav-link">Plants</a>
+                <a href="cart.html" class="nav-link active">Cart <span id="navCartCount" class="nav-cart-badge" style="display:inline-block;">2</span></a>
+                <a href="login.html" class="nav-btn nav-btn-glass">Login</a>
+                <a href="register.html" class="nav-btn nav-btn-primary">Get Started</a>
+            </div>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="cart-page">
+        <!-- Shipping progress bar -->
+        <div class="shipping-progress-card">
+            <div class="shipping-text">
+                <span id="shippingMsg">🚚 Add &#8377;150 more for FREE Delivery!</span>
+                <span id="shippingPercent">70%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="shippingFill" style="width:70%;"></div>
+            </div>
+        </div>
+
+        <div class="cart-header">
+            <h1>Your Shopping <span>Cart</span></h1>
+            <a href="category.html" style="color:#1a6b47;font-size:0.9rem;font-weight:600;text-decoration:none;">+ Add More Plants</a>
+        </div>
+
+        <div class="cart-layout">
+            <div class="cart-items" id="cartItemsList">
+                <!-- Dynamically Rendered Cart Items -->
+            </div>
+
+            <!-- Order Summary -->
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotalVal">&#8377;2,298</span>
+                </div>
+                <div class="summary-row">
+                    <span>Estimated Tax (5%)</span>
+                    <span id="taxVal">&#8377;115</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Fee</span>
+                    <span id="deliveryVal" style="color:#52b788;">FREE</span>
+                </div>
+                <div class="summary-row" id="discountRow" style="display:none;">
+                    <span>Promo Discount (10%)</span>
+                    <span id="discountVal" style="color:#52b788;">-&#8377;230</span>
+                </div>
+
+                <div class="coupon-box">
+                    <div class="coupon-row">
+                        <input type="text" id="couponInput" placeholder="Promo code (Try: LEAF10)">
+                        <button type="button" onclick="applyCoupon()">Apply</button>
+                    </div>
+                    <div class="coupon-msg" id="couponMsg"></div>
+                </div>
+
+                <div class="summary-row total">
+                    <span>Total Amount</span>
+                    <span id="totalVal">&#8377;2,413</span>
+                </div>
+
+                <button class="btn-checkout" onclick="openCheckoutModal()">Proceed to Checkout 🛍️</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal-overlay">
+        <div class="modal-card">
+            <span style="font-size:3rem;">🎉</span>
+            <h3>Order Placed Successfully!</h3>
+            <p>Thank you for shopping with LeafOra! Your green companions will be carefully packaged and delivered within 2-3 business days.</p>
+            <button class="btn btn-primary btn-full" onclick="closeCheckoutModal()">Continue Shopping 🌿</button>
+        </div>
+    </div>
+
+    <script src="js/animations.js"></script>
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        var cart = [
+            { id: 1, name: 'Monstera Deliciosa', price: 1299, qty: 1, img: 'monstera.jpg', desc: 'Living room split-leaf statement plant' },
+            { id: 4, name: 'Snake Plant', price: 999, qty: 1, img: 'snake-plant.jpg', desc: 'NASA air-purifying indoor plant' }
+        ];
+
+        var discountPercent = 0;
+
+        function renderCart() {
+            var list = document.getElementById('cartItemsList');
+            list.innerHTML = '';
+
+            if (cart.length === 0) {
+                list.innerHTML = 
+                    '<div style="text-align:center;padding:60px 20px;background:rgba(255,255,255,0.6);border-radius:20px;">' +
+                        '<span style="font-size:3.5rem;display:block;margin-bottom:12px;">🪴</span>' +
+                        '<h3 style="font-size:1.5rem;color:#0a1a0a;margin-bottom:8px;">Your Cart is Empty</h3>' +
+                        '<p style="color:#666;margin-bottom:20px;">Explore our nursery and add fresh plants to your cart!</p>' +
+                        '<a href="category.html" class="btn btn-primary">Browse Plants Directory</a>' +
+                    '</div>';
+                updateSummary(0);
+                return;
+            }
+
+            var totalQty = 0;
+            var subtotal = 0;
+
+            cart.forEach(function(item, index) {
+                totalQty += item.qty;
+                var itemSub = item.price * item.qty;
+                subtotal += itemSub;
+
+                var card = document.createElement('div');
+                card.className = 'cart-item';
+                card.innerHTML = 
+                    '<div class="cart-item-product">' +
+                        '<img src="images/' + item.img + '" class="cart-item-thumb" alt="' + item.name + '">' +
+                        '<div class="cart-item-details">' +
+                            '<h3>' + item.name + '</h3>' +
+                            '<p>' + item.desc + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="cart-item-price">&#8377; ' + item.price.toLocaleString() + '</div>' +
+                    '<div class="cart-qty">' +
+                        '<button onclick="changeQty(' + index + ', -1)">-</button>' +
+                        '<span class="qty-value">' + item.qty + '</span>' +
+                        '<button onclick="changeQty(' + index + ', 1)">+</button>' +
+                    '</div>' +
+                    '<div class="cart-item-subtotal">&#8377; ' + itemSub.toLocaleString() + '</div>' +
+                    '<button class="cart-item-remove" onclick="removeItem(' + index + ')">&times;</button>';
+                list.appendChild(card);
+            });
+
+            document.getElementById('navCartCount').textContent = totalQty;
+            updateSummary(subtotal);
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function updateSummary(subtotal) {
+            var tax = Math.round(subtotal * 0.05);
+            var delivery = subtotal >= 499 || subtotal === 0 ? 0 : 99;
+            var discount = Math.round(subtotal * discountPercent);
+            var total = subtotal + tax + delivery - discount;
+
+            document.getElementById('subtotalVal').textContent = '₹' + subtotal.toLocaleString();
+            document.getElementById('taxVal').textContent = '₹' + tax.toLocaleString();
+            document.getElementById('deliveryVal').textContent = delivery === 0 ? 'FREE' : '₹99';
+
+            if (discount > 0) {
+                document.getElementById('discountRow').style.display = 'flex';
+                document.getElementById('discountVal').textContent = '-₹' + discount.toLocaleString();
+            } else {
+                document.getElementById('discountRow').style.display = 'none';
+            }
+
+            document.getElementById('totalVal').textContent = '₹' + total.toLocaleString();
+
+            // Shipping progress
+            var fill = Math.min(100, Math.round((subtotal / 499) * 100));
+            document.getElementById('shippingFill').style.width = fill + '%';
+            document.getElementById('shippingPercent').textContent = fill + '%';
+            if (subtotal >= 499 || subtotal === 0) {
+                document.getElementById('shippingMsg').textContent = '🎉 You unlocked FREE Delivery!';
+            } else {
+                var needed = 499 - subtotal;
+                document.getElementById('shippingMsg').textContent = '🚚 Add ₹' + needed + ' more for FREE Delivery!';
+            }
+        }
+
+        function applyCoupon() {
+            var code = document.getElementById('couponInput').value.toUpperCase().trim();
+            var msg = document.getElementById('couponMsg');
+            if (code === 'LEAF10') {
+                discountPercent = 0.10;
+                msg.textContent = '✅ Coupon LEAF10 applied! (10% OFF)';
+                msg.style.color = '#52b788';
+                renderCart();
+            } else {
+                msg.textContent = '❌ Invalid coupon code. Try: LEAF10';
+                msg.style.color = '#ef4444';
+            }
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            document.getElementById('checkoutModal').classList.add('show');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').classList.remove('show');
+            cart = [];
+            renderCart();
+        }
+
+        renderCart();
+    </script>
+</body>
+</html>

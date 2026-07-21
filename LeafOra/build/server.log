@@ -1,0 +1,40 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-07-17T19:16:30.379+05:30  INFO 23992 --- [           main] com.leafora.LeafOraApplication           : Starting LeafOraApplication v1.0.0 using Java 26.0.1 with PID 23992 (C:\Users\harik\OneDrive\Documents\Default Project\LeafOra\target\leafora-1.0.0.jar started by harik in C:\Users\harik\OneDrive\Documents\Default Project\LeafOra\target)
+2026-07-17T19:16:30.384+05:30  INFO 23992 --- [           main] com.leafora.LeafOraApplication           : No active profile set, falling back to 1 default profile: "default"
+2026-07-17T19:16:31.128+05:30  INFO 23992 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-07-17T19:16:31.227+05:30  INFO 23992 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 79 ms. Found 1 JPA repository interface.
+2026-07-17T19:16:31.859+05:30  INFO 23992 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8084 (http)
+2026-07-17T19:16:31.878+05:30  INFO 23992 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-07-17T19:16:31.879+05:30  INFO 23992 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.39]
+2026-07-17T19:16:31.913+05:30  INFO 23992 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-07-17T19:16:31.914+05:30  INFO 23992 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1482 ms
+2026-07-17T19:16:32.119+05:30  INFO 23992 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-07-17T19:16:32.187+05:30  INFO 23992 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-07-17T19:16:32.211+05:30  INFO 23992 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-07-17T19:16:32.591+05:30  INFO 23992 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-07-17T19:16:32.625+05:30  INFO 23992 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-07-17T19:16:32.829+05:30  INFO 23992 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@d6b532f
+2026-07-17T19:16:32.845+05:30  INFO 23992 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-07-17T19:16:32.971+05:30  INFO 23992 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.46
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-07-17T19:16:34.263+05:30  INFO 23992 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-07-17T19:16:34.329+05:30  INFO 23992 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-07-17T19:16:34.942+05:30  WARN 23992 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-07-17T19:16:35.007+05:30  INFO 23992 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-07-17T19:16:35.570+05:30  INFO 23992 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8084 (http) with context path '/'
+2026-07-17T19:16:35.655+05:30  INFO 23992 --- [           main] com.leafora.LeafOraApplication           : Started LeafOraApplication in 5.77 seconds (process running for 6.296)

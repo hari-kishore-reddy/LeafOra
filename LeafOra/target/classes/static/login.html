@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeafOra — Sign In</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            font-family:var(--font-body); padding:20px; position:relative; overflow:hidden;
+            background: #dcefd4;
+        }
+
+        .bg-orb {
+            position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+            filter:blur(80px); animation:orbPulse 8s ease-in-out infinite alternate;
+        }
+        .bg-orb:nth-child(1) {
+            width:400px; height:400px; top:-120px; right:-80px;
+            background:rgba(82,183,136,0.12);
+        }
+        .bg-orb:nth-child(2) {
+            width:350px; height:350px; bottom:-100px; left:-100px;
+            background:rgba(45,138,94,0.08);
+            animation-delay:-3s;
+        }
+        .bg-orb:nth-child(3) {
+            width:250px; height:250px; top:40%; left:10%;
+            background:rgba(196,210,190,0.1);
+            animation-delay:-5s;
+        }
+        @keyframes orbPulse {
+            0% { transform:translate(0,0) scale(1); }
+            100% { transform:translate(20px,-20px) scale(1.1); }
+        }
+
+        .bg-image {
+            position:fixed; inset:0; z-index:0;
+            background: url('images/monstera.jpg') center/cover;
+            opacity:0.04;
+        }
+
+        .login-wrap {
+            display:flex; align-items:center; gap:60px;
+            max-width:960px; width:100%; position:relative; z-index:2;
+            animation:wrapIn 0.8s ease-out;
+        }
+        @keyframes wrapIn {
+            0% { opacity:0; transform:translateY(20px); }
+            100% { opacity:1; transform:translateY(0); }
+        }
+
+        .brand-col { flex:1; max-width:400px; }
+
+        .brand-col .logo {
+            font-family:var(--font-hand); font-size:2.6rem;
+            color:#1a2a1a; margin-bottom:16px; text-decoration:none; display:inline-block;
+        }
+        .brand-col .logo em { color:#1a6b47; font-style:normal; }
+        .brand-col h1 {
+            font-family:var(--font-hand); font-size:3rem; color:#0a1a0a;
+            font-weight:400; margin-bottom:12px; line-height:1.15;
+        }
+        .brand-col p {
+            color:rgba(30,50,30,0.6); font-size:0.95rem; line-height:1.7; max-width:340px; margin-bottom:20px;
+        }
+        .brand-col .accent-line {
+            width:60px; height:2px; background:#52b788; margin-bottom:24px;
+        }
+
+        .feature-bullets {
+            display:flex; flex-direction:column; gap:12px; margin-top:20px;
+        }
+        .feature-bullet-item {
+            display:flex; align-items:center; gap:12px; padding:10px 16px;
+            background:rgba(255,255,255,0.4); border:1px solid rgba(82,183,136,0.2);
+            border-radius:12px; font-size:0.88rem; color:#1a2a1a;
+        }
+        .feature-bullet-icon { font-size:1.1rem; color:#1a6b47; }
+
+        .card {
+            width:100%; max-width:420px;
+            background: #0d2818;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow:0 20px 60px rgba(0,0,0,0.2), 0 0 40px rgba(82,183,136,0.03);
+            border-radius:20px; padding:44px 36px;
+            position:relative; overflow:hidden;
+            animation:cardIn 0.6s ease-out 0.2s both;
+        }
+        @keyframes cardIn {
+            0% { opacity:0; transform:translateY(15px); }
+            100% { opacity:1; transform:translateY(0); }
+        }
+
+        .card h2 {
+            color:#e8f5e9; font-size:1.6rem; font-weight:600; margin-bottom:6px;
+        }
+        .card-subtitle {
+            color:rgba(255,255,255,0.45); font-size:0.85rem; margin-bottom:24px; line-height:1.5;
+        }
+
+        /* Inputs */
+        .input-group { margin-bottom:20px; }
+        .input-group label {
+            display:block; color:rgba(255,255,255,0.7); font-size:0.82rem;
+            font-weight:500; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;
+        }
+        .input-wrapper { position:relative; display:flex; align-items:center; }
+        .input-icon {
+            position:absolute; left:14px; font-size:1.1rem; color:rgba(255,255,255,0.35); pointer-events:none;
+        }
+        .input-wrapper input {
+            width:100%; padding:12px 14px 12px 42px; background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#ffffff;
+            font-size:0.92rem; transition:all 0.25s ease;
+        }
+        .input-wrapper input:focus {
+            outline:none; background:rgba(255,255,255,0.08); border-color:#52b788;
+            box-shadow:0 0 0 3px rgba(82,183,136,0.15);
+        }
+        .toggle-password {
+            position:absolute; right:12px; background:none; border:none; color:rgba(255,255,255,0.4);
+            cursor:pointer; font-size:1rem; padding:4px; transition:color 0.2s ease;
+        }
+        .toggle-password:hover { color:#52b788; }
+
+        .form-options {
+            display:flex; justify-content:space-between; align-items:center;
+            font-size:0.82rem; margin-bottom:20px; color:rgba(255,255,255,0.5);
+        }
+        .forgot-link { color:#52b788; text-decoration:none; font-weight:500; transition:color 0.2s ease; }
+        .forgot-link:hover { color:#74c69d; }
+
+        .btn-primary-submit {
+            width:100%; padding:14px; background:linear-gradient(135deg, #2d6a4f, #52b788);
+            border:none; border-radius:10px; color:#ffffff; font-size:0.95rem; font-weight:600;
+            cursor:pointer; transition:all 0.3s ease; display:flex; align-items:center; justify-content:center; gap:8px;
+            box-shadow:0 4px 15px rgba(45,106,79,0.3); margin-top:8px;
+        }
+        .btn-primary-submit:hover {
+            background:linear-gradient(135deg, #1b4332, #40916c);
+            box-shadow:0 6px 20px rgba(82,183,136,0.35); transform:translateY(-1px);
+        }
+
+        .alert-box {
+            padding:12px 16px; border-radius:10px; font-size:0.85rem; margin-bottom:20px; display:none;
+        }
+        .alert-box.success { background:rgba(82,183,136,0.15); border:1px solid #52b788; color:#74c69d; }
+        .alert-box.error { background:rgba(239,68,68,0.15); border:1px solid #ef4444; color:#fca5a5; }
+
+        .field-error { color:#fca5a5; font-size:0.75rem; margin-top:5px; display:block; }
+
+        .card-footer-text {
+            text-align:center; font-size:0.85rem; color:rgba(255,255,255,0.45); margin-top:24px;
+        }
+        .card-footer-text a { color:#52b788; font-weight:600; text-decoration:none; }
+        .card-footer-text a:hover { color:#74c69d; }
+
+        @media (max-width: 768px) {
+            .login-wrap { flex-direction:column; gap:30px; }
+            .brand-col { text-align:center; }
+            .brand-col p { margin:0 auto 20px; }
+            .brand-col .accent-line { margin:0 auto 20px; }
+            .feature-bullets { display:none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-image"></div>
+
+    <div class="login-wrap">
+        <div class="brand-col">
+            <a href="index.html" class="logo">
+                <span>&#127793;</span> Leaf<em>Ora</em>
+            </a>
+            <div class="accent-line"></div>
+            <h1>Welcome Back to Nature</h1>
+            <p>Sign in to access your plant nursery account, track deliveries, and manage your green collection.</p>
+
+            <div class="feature-bullets">
+                <div class="feature-bullet-item">
+                    <span class="feature-bullet-icon">&#127793;</span>
+                    <span>500+ Hand-picked Plant Varieties</span>
+                </div>
+                <div class="feature-bullet-item">
+                    <span class="feature-bullet-icon">&#128666;</span>
+                    <span>Free Delivery on Orders Above &#8377;499</span>
+                </div>
+                <div class="feature-bullet-item">
+                    <span class="feature-bullet-icon">&#128154;</span>
+                    <span>7-Day Replacement Guarantee</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Sign In</h2>
+            <p class="card-subtitle">Enter your account credentials to continue</p>
+
+            <div id="loginAlert" class="alert-box"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="input-group">
+                    <label for="identifier">Email or Mobile Number</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">&#9993;</span>
+                        <input type="text" id="identifier" name="identifier" placeholder="john@example.com or 9876543210" required>
+                    </div>
+                    <span class="field-error" id="identifierError"></span>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">&#128274;</span>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" target="password">&#128065;</button>
+                    </div>
+                    <span class="field-error" id="passwordError"></span>
+                </div>
+
+                <div class="form-options">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" name="remember" style="width:14px;height:14px;accent-color:#52b788;"> Remember me
+                    </label>
+                    <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary-submit" id="loginBtn">
+                    <span class="btn-text">Sign In</span>
+                    <span class="btn-loader" style="display:none;">Signing in...</span>
+                </button>
+
+                <div class="card-footer-text">
+                    Don't have an account? <a href="register.html">Sign Up</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/validation.js"></script>
+    <script src="js/password-toggle.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        function showAlert(alertEl, status, message) {
+            alertEl.className = 'alert-box ' + (status === 'success' ? 'success' : 'error');
+            alertEl.textContent = message;
+            alertEl.style.display = 'block';
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.field-error').forEach(e => e.textContent = '');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            const id = document.getElementById('identifier').value.trim();
+            const pass = document.getElementById('password').value;
+
+            let valid = true;
+            if(!id) { document.getElementById('identifierError').textContent = 'Email or Mobile is required.'; valid = false; }
+            if(!pass) { document.getElementById('passwordError').textContent = 'Password is required.'; valid = false; }
+            if(!valid) return;
+
+            const btn = document.getElementById('loginBtn');
+            const alert = document.getElementById('loginAlert');
+            btn.querySelector('.btn-text').style.display = 'none';
+            btn.querySelector('.btn-loader').style.display = 'inline-block';
+            btn.disabled = true;
+
+            const formData = new FormData(this);
+            try {
+                const response = await fetch('Login', { method: 'POST', body: formData });
+                const data = await response.json();
+                showAlert(alert, data.status, data.message);
+                if (data.status === 'success') {
+                    setTimeout(() => { window.location.href = 'home.html'; }, 1000);
+                }
+            } catch (err) {
+                showAlert(alert, 'error', 'Connection error.');
+            } finally {
+                btn.querySelector('.btn-text').style.display = 'inline';
+                btn.querySelector('.btn-loader').style.display = 'none';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

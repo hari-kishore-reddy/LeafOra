@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeafOra — Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .home-hero {
+            background: linear-gradient(135deg, rgba(26,107,71,0.08) 0%, rgba(82,183,136,0.15) 100%);
+            padding: 60px 20px 40px; text-align: center; position: relative; overflow: hidden;
+        }
+        .home-hero h1 { font-family: var(--font-hand); font-size: 2.8rem; color: #1a2a1a; margin-bottom: 8px; }
+        .home-hero p { color: rgba(30,50,30,0.7); font-size: 1.05rem; max-width: 600px; margin: 0 auto 24px; }
+
+        /* Search & Filter Bar */
+        .search-filter-bar {
+            max-width: 640px; margin: 0 auto; display: flex; gap: 10px; background: #ffffff;
+            padding: 8px 12px; border-radius: 50px; box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(82,183,136,0.3);
+        }
+        .search-filter-bar input {
+            flex: 1; border: none; outline: none; padding: 10px 16px; font-size: 0.95rem; background: transparent;
+        }
+        .search-filter-bar button {
+            background: linear-gradient(135deg, #2d6a4f, #52b788); border: none; color: #fff;
+            padding: 10px 24px; border-radius: 40px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+        }
+        .search-filter-bar button:hover { background: #1b4332; }
+
+        /* Categories Section */
+        .categories-section { padding: 40px 0 20px; background: #fafdf8; }
+        .cat-cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;
+        }
+        .cat-card-item {
+            position: relative; height: 160px; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06); cursor: pointer; transition: all 0.3s ease;
+            text-decoration: none; display: block;
+        }
+        .cat-card-item:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(82,183,136,0.25); }
+        .cat-card-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .cat-card-item:hover img { transform: scale(1.08); }
+        .cat-card-overlay {
+            position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(13,40,24,0.85) 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; color: #ffffff;
+        }
+        .cat-card-overlay h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 2px; }
+        .cat-card-overlay span { font-size: 0.78rem; opacity: 0.85; }
+
+        /* Category Filter Tabs */
+        .filter-tabs {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 30px 0 20px;
+        }
+        .filter-tab {
+            padding: 10px 20px; background: #ffffff; border: 1px solid rgba(82,183,136,0.3);
+            border-radius: 30px; color: #1a2a1a; font-size: 0.9rem; font-weight: 500; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .filter-tab.active, .filter-tab:hover {
+            background: #2d6a4f; color: #ffffff; border-color: #2d6a4f; box-shadow: 0 4px 14px rgba(45,106,79,0.3);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px;
+        }
+        .product-card {
+            background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,0,0,0.06);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.3s ease; position: relative; display: flex; flex-direction: column;
+        }
+        .product-card:hover {
+            transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+        }
+        .product-image {
+            position: relative; width: 100%; height: 210px; overflow: hidden; background: #f4f8f3;
+        }
+        .product-image img {
+            width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;
+        }
+        .product-card:hover .product-image img { transform: scale(1.06); }
+        .product-badge {
+            position: absolute; top: 12px; left: 12px; background: #2d6a4f; color: #fff;
+            padding: 4px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .product-badge.alt { background: #52b788; color: #0d2818; }
+        .product-badge.gold { background: #d4a373; color: #ffffff; }
+
+        .product-info { padding: 18px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+        .product-info h3 { font-size: 1.05rem; font-weight: 600; color: #1a2a1a; margin-bottom: 4px; }
+        .product-desc { font-size: 0.8rem; color: #666; margin-bottom: 12px; line-height: 1.4; }
+        .product-price-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .product-price { font-size: 1.15rem; font-weight: 700; color: #1a6b47; }
+        .product-original-price { font-size: 0.85rem; text-decoration: line-through; color: #999; margin-left: 6px; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: #0d2818; color: #ffffff;
+            padding: 14px 24px; border-radius: 12px; border: 1px solid #52b788; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;
+            transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="home-page">
+
+    <div id="leafContainer"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="home.html" class="logo">
+                <span class="logo-icon">&#127793;</span>
+                <span class="logo-text">Leaf<span class="logo-highlight">Ora</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="home.html" class="nav-link active">Home</a>
+                <a href="cart.html" class="nav-link">Cart <span id="navCartCount" class="nav-cart-badge">0</span></a>
+                <a href="change-password.html" class="nav-link">Account Security</a>
+                <a href="Logout" class="nav-btn nav-btn-outline">Logout</a>
+            </div>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <section class="home-hero">
+        <div class="section-container">
+            <h1>Welcome back, <span style="color:var(--secondary);" id="welcomeUser">Plant Lover</span>! 🌿</h1>
+            <p>Explore our expanded collection of indoor plants, air purifiers, statement greens & succulents.</p>
+            
+            <div class="search-filter-bar">
+                <input type="text" id="searchInput" placeholder="Search plants by name, feature or category...">
+                <button type="button" id="searchBtn">Search</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Badges -->
+    <div style="background:#ffffff;border-bottom:1px solid var(--border);padding:18px 0;">
+        <div class="container" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;">
+            <div style="display:flex;align-items:center;gap:10px;justify-content:center;">
+                <span style="font-size:1.4rem;">&#128666;</span>
+                <div><div style="font-size:0.82rem;font-weight:600;color:var(--text-dark);">Free Delivery</div><div style="font-size:0.75rem;color:var(--text-muted);">On orders &#8377;499+</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;justify-content:center;">
+                <span style="font-size:1.4rem;">&#128260;</span>
+                <div><div style="font-size:0.82rem;font-weight:600;color:var(--text-dark);">7-Day Replacement</div><div style="font-size:0.75rem;color:var(--text-muted);">Healthy Plant Promise</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;justify-content:center;">
+                <span style="font-size:1.4rem;">&#127793;</span>
+                <div><div style="font-size:0.82rem;font-weight:600;color:var(--text-dark);">Expert Care Guide</div><div style="font-size:0.75rem;color:var(--text-muted);">Included with every plant</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;justify-content:center;">
+                <span style="font-size:1.4rem;">&#128154;</span>
+                <div><div style="font-size:0.82rem;font-weight:600;color:var(--text-dark);">Safe Packaging</div><div style="font-size:0.75rem;color:var(--text-muted);">Eco-friendly boxes</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop By Category Featured Banner -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="section-header" style="text-align:center;margin-bottom:24px;">
+                <h2 style="font-family:var(--font-hand);font-size:2.2rem;">Featured Plant Categories</h2>
+                <p style="color:var(--text-muted);font-size:0.9rem;">Browse curated plant collections tailored for your space</p>
+            </div>
+
+            <div class="cat-cards-grid">
+                <div class="cat-card-item" onclick="filterCategory('indoor')">
+                    <img src="images/monstera.jpg" alt="Indoor Plants">
+                    <div class="cat-card-overlay">
+                        <h3>Indoor Plants</h3>
+                        <span>48 Varieties Available</span>
+                    </div>
+                </div>
+                <div class="cat-card-item" onclick="filterCategory('succulents')">
+                    <img src="images/succulent.jpg" alt="Succulents & Cacti">
+                    <div class="cat-card-overlay">
+                        <h3>Succulents & Cacti</h3>
+                        <span>32 Varieties Available</span>
+                    </div>
+                </div>
+                <div class="cat-card-item" onclick="filterCategory('air-purifying')">
+                    <img src="images/snake-plant.jpg" alt="Air Purifying">
+                    <div class="cat-card-overlay">
+                        <h3>Air Purifying</h3>
+                        <span>25 Varieties Available</span>
+                    </div>
+                </div>
+                <div class="cat-card-item" onclick="filterCategory('statement')">
+                    <img src="images/fiddle-leaf.jpg" alt="Statement Plants">
+                    <div class="cat-card-overlay">
+                        <h3>Statement Greens</h3>
+                        <span>18 Varieties Available</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Plant Collection -->
+    <section class="section products-section">
+        <div class="container">
+            <div class="section-header" style="text-align:center;">
+                <h2 style="font-family:var(--font-hand);font-size:2.4rem;">Our Complete Collection</h2>
+                <p style="color:var(--text-muted);">Hand-picked varieties healthy & ready for your home</p>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterCategory('all')">🌿 All Plants (18)</button>
+                <button class="filter-tab" onclick="filterCategory('indoor')">🪴 Indoor Plants</button>
+                <button class="filter-tab" onclick="filterCategory('succulents')">🌵 Succulents & Cacti</button>
+                <button class="filter-tab" onclick="filterCategory('air-purifying')">🍃 Air Purifying</button>
+                <button class="filter-tab" onclick="filterCategory('statement')">👑 Statement Greens</button>
+                <button class="filter-tab" onclick="filterCategory('easy-care')">🐾 Easy Care & Pet Friendly</button>
+            </div>
+
+            <!-- Products Grid Container -->
+            <div class="products-grid" id="homeProductsGrid">
+                <!-- Dynamically Rendered by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <span class="logo-text">Leaf<span class="logo-highlight">Ora</span></span>
+                <p>Bringing Nature Home since 2026. India's trusted online plant nursery.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <a href="home.html">Home</a>
+                <a href="cart.html">My Cart</a>
+                <a href="change-password.html">Account Security</a>
+                <a href="Logout">Logout</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Plant Care FAQ</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a href="#">hello@leafora.in</a>
+                <a href="#">+91 98765 43210</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 LeafOra. All rights reserved.</span>
+            <span>&#8377; Inclusive of all taxes</span>
+        </div>
+    </footer>
+
+    <!-- Toast Popup -->
+    <div id="toast" class="toast">
+        <span>🛒</span>
+        <span id="toastMsg">Item added to cart!</span>
+    </div>
+
+    <script src="js/animations.js"></script>
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        fetch('/current-user')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.name) document.getElementById('welcomeUser').textContent = data.name;
+            })
+            .catch(function() {});
+
+        // Plant Database
+        var plantsDatabase = [
+            { id: 1, name: 'Monstera Deliciosa', desc: 'Iconic split-leaf tropical plant, perfect centerpiece for living rooms', price: 1299, original: 1799, img: 'monstera.jpg', badge: 'Best Seller', badgeClass: '', category: ['indoor', 'statement'] },
+            { id: 2, name: 'Boston Fern', desc: 'Lush, feathery green fronds that increase indoor humidity naturally', price: 899, original: 1199, img: 'fern.jpg', badge: 'Air Purifier', badgeClass: 'alt', category: ['indoor', 'air-purifying'] },
+            { id: 3, name: 'Echeveria Succulent', desc: 'Beautiful rosette-shaped succulent requiring minimal watering', price: 599, original: 799, img: 'succulent.jpg', badge: '⭐ Top Rated', badgeClass: 'gold', category: ['succulents', 'easy-care'] },
+            { id: 4, name: 'Snake Plant (Sansevieria)', desc: 'Hardy air-purifying plant that thrives even in dark corners', price: 999, original: 1299, img: 'snake-plant.jpg', badge: 'Air Purifier', badgeClass: 'alt', category: ['indoor', 'air-purifying', 'easy-care'] },
+            { id: 5, name: 'Fiddle Leaf Fig', desc: 'Tall, dramatic plant with glossy violin-shaped leaves', price: 1899, original: 2499, img: 'fiddle-leaf.jpg', badge: 'Statement', badgeClass: '', category: ['statement'] },
+            { id: 6, name: 'Golden Pothos', desc: 'Fast-growing trailing vine that purifies indoor pollutants', price: 749, original: 999, img: 'pothos.jpg', badge: 'Easy Care', badgeClass: 'alt', category: ['indoor', 'easy-care'] },
+            { id: 7, name: 'Peace Lily', desc: 'Elegant plant producing white spathe flowers that filter toxins', price: 699, original: 949, img: 'peace-lily.jpg', badge: 'Flowering', badgeClass: 'gold', category: ['indoor', 'air-purifying'] },
+            { id: 8, name: 'Aloe Vera', desc: 'Medicinal succulent with soothing natural gel inside thick leaves', price: 449, original: 599, img: 'aloe.jpg', badge: '⭐ Top Rated', badgeClass: 'gold', category: ['succulents', 'easy-care'] },
+            { id: 9, name: 'Areca Palm', desc: 'Feathery palm fronds that act as a natural indoor air humidifier', price: 1499, original: 1999, img: 'palm.jpg', badge: 'Air Purifier', badgeClass: 'alt', category: ['air-purifying', 'statement'] },
+            { id: 10, name: 'Rubber Plant (Ficus)', desc: 'Deep burgundy glossy foliage bringing bold warmth to room spaces', price: 1199, original: 1599, img: 'rubber.jpg', badge: 'Statement', badgeClass: '', category: ['statement', 'indoor'] },
+            { id: 11, name: 'Calathea Orbifolia', desc: 'Stunning rounded striped leaves that fold gently at night', price: 999, original: 1299, img: 'calathea2.jpg', badge: 'Best Seller', badgeClass: '', category: ['statement', 'indoor'] },
+            { id: 12, name: 'Jade Plant (Money Plant)', desc: 'Lucky succulent symbolizing prosperity with thick oval leaves', price: 499, original: 699, img: 'jade2.jpg', badge: '⭐ Top Rated', badgeClass: 'gold', category: ['succulents', 'easy-care'] },
+            { id: 13, name: 'Cactus Collection', desc: 'Set of desert cacti thriving in sunlit windowsills', price: 1199, original: 1499, img: 'cactus.jpg', badge: 'Low Maintenance', badgeClass: 'alt', category: ['succulents', 'easy-care'] },
+            { id: 14, name: 'Heartleaf Philodendron', desc: 'Charming climbing vine with lush green heart-shaped leaves', price: 649, original: 849, img: 'philodendron2.jpg', badge: 'Easy Care', badgeClass: 'alt', category: ['indoor', 'easy-care'] },
+            { id: 15, name: 'Chinese Evergreen', desc: 'Patterned leaves resilient to dark rooms and low light', price: 549, original: 749, img: 'chinese-evergreen.jpg', badge: 'Pet Friendly', badgeClass: 'alt', category: ['indoor', 'easy-care'] },
+            { id: 16, name: 'Dracaena Marginata', desc: 'Architectural spiky leaves with reddish edges for modern decor', price: 1099, original: 1399, img: 'dracaena3.jpg', badge: 'Statement', badgeClass: '', category: ['statement'] },
+            { id: 17, name: 'Asparagus Fern', desc: 'Fluffy cloud-like fronds that add soft texture to bookshelves', price: 449, original: 599, img: 'asparagus-fern.jpg', badge: 'Easy Care', badgeClass: 'alt', category: ['indoor', 'easy-care'] },
+            { id: 18, name: 'ZZ Plant', desc: 'Ultra-resilient glossy plant that thrives on low light and neglect', price: 799, original: 1099, img: 'succ2.jpg', badge: 'Low Maintenance', badgeClass: 'alt', category: ['indoor', 'easy-care'] }
+        ];
+
+        var currentCategory = 'all';
+        var cartCount = 0;
+
+        function renderProducts(items) {
+            var grid = document.getElementById('homeProductsGrid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#666;">No plants found matching your search or category filter.</div>';
+                return;
+            }
+
+            items.forEach(function(item) {
+                var card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = 
+                    '<div class="product-image">' +
+                        '<img src="images/' + item.img + '" alt="' + item.name + '">' +
+                        (item.badge ? '<span class="product-badge ' + item.badgeClass + '">' + item.badge + '</span>' : '') +
+                    '</div>' +
+                    '<div class="product-info">' +
+                        '<div>' +
+                            '<h3>' + item.name + '</h3>' +
+                            '<p class="product-desc">' + item.desc + '</p>' +
+                        '</div>' +
+                        '<div>' +
+                            '<div class="product-price-row">' +
+                                '<div>' +
+                                    '<span class="product-price">&#8377; ' + item.price.toLocaleString() + '</span>' +
+                                    '<span class="product-original-price">&#8377; ' + item.original.toLocaleString() + '</span>' +
+                                '</div>' +
+                            '</div>' +
+                            '<button class="btn btn-primary btn-sm btn-full" onclick="addToCart(\'' + item.name.replace(/'/g, "\\'") + '\')">Add to Cart 🛒</button>' +
+                        '</div>' +
+                    '</div>';
+                grid.appendChild(card);
+            });
+
+            // 3D tilt effect on mouse move
+            document.querySelectorAll('.product-card').forEach(function(card) {
+                card.addEventListener('mousemove', function(e) {
+                    var r = this.getBoundingClientRect();
+                    var x = (e.clientX - r.left) / r.width - 0.5;
+                    var y = (e.clientY - r.top) / r.height - 0.5;
+                    this.style.transform = 'perspective(800px) rotateY(' + (x * 6) + 'deg) rotateX(' + (y * -6) + 'deg) translateY(-4px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateY(0deg)';
+                });
+            });
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+
+            // Update Active Tab UI
+            var tabs = document.querySelectorAll('.filter-tab');
+            tabs.forEach(function(tab) {
+                if (tab.getAttribute('onclick').indexOf(cat) !== -1) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            var searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+            applyFilters(cat, searchVal);
+        }
+
+        function applyFilters(cat, query) {
+            var filtered = plantsDatabase.filter(function(p) {
+                var matchesCat = (cat === 'all') || (p.category.indexOf(cat) !== -1);
+                var matchesSearch = !query || p.name.toLowerCase().indexOf(query) !== -1 || p.desc.toLowerCase().indexOf(query) !== -1;
+                return matchesCat && matchesSearch;
+            });
+            renderProducts(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            applyFilters(currentCategory, e.target.value.toLowerCase().trim());
+        });
+
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            applyFilters(currentCategory, document.getElementById('searchInput').value.toLowerCase().trim());
+        });
+
+        function addToCart(plantName) {
+            cartCount++;
+            var badge = document.getElementById('navCartCount');
+            badge.textContent = cartCount;
+            badge.style.display = 'inline-block';
+
+            var toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = 'Added "' + plantName + '" to your cart!';
+            toast.classList.add('show');
+
+            setTimeout(function() {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initial render
+        renderProducts(plantsDatabase);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+CreateObject("WScript.Shell").Run "javaw -jar ""C:\Users\harik\OneDrive\Documents\Default Project\LeafOra\target\leafora-1.0.0.jar"" --server.port=8096", 0, False

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeafOra — Bring Nature Home</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero {
+            position: relative; min-height: 85vh; display: flex; align-items: center;
+            background: linear-gradient(135deg, rgba(220,239,212,0.9), rgba(248,246,243,0.9));
+            overflow: hidden; padding: 100px 0 60px;
+        }
+        .hero-bg-overlay {
+            position: absolute; inset: 0; background: url('images/monstera.jpg') center/cover;
+            opacity: 0.06; z-index: 0; pointer-events: none;
+        }
+        .hero-orb {
+            position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none;
+        }
+        .hero-orb-1 { width: 450px; height: 450px; background: rgba(82,183,136,0.2); top: -100px; right: -50px; }
+        .hero-orb-2 { width: 350px; height: 350px; background: rgba(45,138,94,0.12); bottom: -80px; left: -80px; }
+
+        .hero-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+            position: relative; z-index: 2;
+        }
+        .hero-content h1 {
+            font-family: var(--font-hand); font-size: 3.8rem; color: #0a1a0a; line-height: 1.1; margin-bottom: 16px;
+        }
+        .hero-content h1 span { color: var(--primary); }
+        .hero-content p {
+            font-size: 1.1rem; color: rgba(30,50,30,0.7); max-width: 500px; margin-bottom: 28px; line-height: 1.7;
+        }
+        .hero-actions { display: flex; gap: 16px; align-items: center; margin-bottom: 36px; }
+
+        .hero-stats-row {
+            display: flex; gap: 32px; padding: 20px 24px; background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(20px); border-radius: 16px; border: 1px solid rgba(82,183,136,0.2);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.04); width: fit-content;
+        }
+        .stat-item { text-align: left; }
+        .stat-number { font-size: 1.5rem; font-weight: 700; color: var(--primary); display: block; line-height: 1.2; }
+        .stat-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+        .hero-img-wrap {
+            position: relative; display: flex; justify-content: center;
+        }
+        .hero-img-card {
+            width: 100%; max-width: 440px; height: 480px; border-radius: 24px; overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); border: 4px solid #ffffff; position: relative;
+            transform: rotate(2deg); transition: transform 0.5s ease;
+        }
+        .hero-img-card:hover { transform: rotate(0deg) scale(1.02); }
+        .hero-img-card img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-img-badge {
+            position: absolute; bottom: 20px; left: 20px; right: 20px;
+            background: rgba(13,40,24,0.85); backdrop-filter: blur(12px); color: #fff;
+            padding: 14px 20px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .hero-img-badge h4 { font-size: 1rem; font-weight: 600; }
+        .hero-img-badge p { font-size: 0.8rem; color: var(--secondary); }
+
+        /* Trust Bar */
+        .trust-bar {
+            background: #ffffff; border-y: 1px solid var(--border); padding: 20px 0;
+        }
+        .trust-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;
+        }
+        .trust-item {
+            display: flex; align-items: center; gap: 12px; justify-content: center;
+        }
+        .trust-icon { font-size: 1.6rem; }
+        .trust-title { font-size: 0.85rem; font-weight: 600; color: var(--text-dark); }
+        .trust-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Categories Section */
+        .cat-cards-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;
+        }
+        .cat-card-item {
+            position: relative; height: 260px; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08); transition: all 0.4s ease;
+            text-decoration: none; display: block;
+        }
+        .cat-card-item:hover { transform: translateY(-8px); box-shadow: 0 16px 40px rgba(82,183,136,0.3); }
+        .cat-card-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .cat-card-item:hover img { transform: scale(1.08); }
+        .cat-card-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 30%, rgba(13,40,24,0.9) 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; color: #ffffff;
+        }
+        .cat-card-overlay h3 { font-family: var(--font-hand); font-size: 1.6rem; font-weight: 400; margin-bottom: 2px; }
+        .cat-card-overlay span { font-size: 0.82rem; color: var(--secondary); font-weight: 500; }
+
+        /* Toast Popup */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: #0d2818; color: #ffffff;
+            padding: 14px 24px; border-radius: 12px; border: 1px solid #52b788; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000; font-size: 0.9rem; display: flex; align-items: center; gap: 10px;
+            transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        @media (max-width: 900px) {
+            .hero-container { grid-template-columns: 1fr; text-align: center; }
+            .hero-content h1 { font-size: 2.8rem; }
+            .hero-content p { margin-left: auto; margin-right: auto; }
+            .hero-actions { justify-content: center; }
+            .hero-stats-row { margin: 0 auto; }
+            .hero-img-wrap { margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="leafContainer"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">&#127793;</span>
+                <span class="logo-text">Leaf<span class="logo-highlight">Ora</span></span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="#categories" class="nav-link">Plants</a>
+                <a href="#features" class="nav-link">Why Us</a>
+                <a href="cart.html" class="nav-link">Cart <span id="navCartCount" class="nav-cart-badge">0</span></a>
+                <a href="login.html" class="nav-btn nav-btn-glass">Login</a>
+                <a href="register.html" class="nav-btn nav-btn-primary">Get Started</a>
+            </div>
+            <button class="hamburger" id="hamburger" aria-label="Menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg-overlay"></div>
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="container hero-container">
+            <div class="hero-content">
+                <h1>Bring Nature <span>Home</span></h1>
+                <p>Hand-picked, healthy indoor plants delivered safely to your doorstep. Purify your air and transform your living space into a green sanctuary.</p>
+                <div class="hero-actions">
+                    <a href="register.html" class="btn btn-primary btn-lg">Explore Nursery 🌿</a>
+                    <a href="login.html" class="btn btn-outline btn-lg">Sign In</a>
+                </div>
+                <div class="hero-stats-row">
+                    <div class="stat-item">
+                        <span class="stat-number">500+</span>
+                        <span class="stat-label">Plant Varieties</span>
+                    </div>
+                    <div class="stat-item" style="border-left:1px solid rgba(82,183,136,0.3);padding-left:24px;">
+                        <span class="stat-number">10K+</span>
+                        <span class="stat-label">Happy Customers</span>
+                    </div>
+                    <div class="stat-item" style="border-left:1px solid rgba(82,183,136,0.3);padding-left:24px;">
+                        <span class="stat-number">4.9 ★</span>
+                        <span class="stat-label">Average Rating</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-img-wrap">
+                <div class="hero-img-card">
+                    <img src="images/monstera.jpg" alt="Monstera Deliciosa">
+                    <div class="hero-img-badge">
+                        <div>
+                            <h4>Monstera Deliciosa</h4>
+                            <p>⭐ Plant of the Month</p>
+                        </div>
+                        <span style="font-size:1.2rem;font-weight:700;color:#52b788;">&#8377;1,299</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Features Bar -->
+    <div class="trust-bar">
+        <div class="container">
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <span class="trust-icon">&#128666;</span>
+                    <div>
+                        <div class="trust-title">Free Express Delivery</div>
+                        <div class="trust-sub">On orders above &#8377;499</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#128260;</span>
+                    <div>
+                        <div class="trust-title">7-Day Plant Guarantee</div>
+                        <div class="trust-sub">Free replacement if damaged</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#128179;</span>
+                    <div>
+                        <div class="trust-title">100% Secure Checkout</div>
+                        <div class="trust-sub">Protected payments</div>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon">&#127793;</span>
+                    <div>
+                        <div class="trust-title">Expert Care Guide</div>
+                        <div class="trust-sub">Included with every order</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop by Category -->
+    <section class="section" id="categories">
+        <div class="container">
+            <div class="section-header">
+                <h2>Shop by Category</h2>
+                <p>Find your perfect green companion tailored for your home space</p>
+            </div>
+            <div class="cat-cards-grid">
+                <a href="category.html?type=indoor" class="cat-card-item">
+                    <img src="images/monstera.jpg" alt="Indoor Plants">
+                    <div class="cat-card-overlay">
+                        <h3>Indoor Plants</h3>
+                        <span>48 varieties available</span>
+                    </div>
+                </a>
+                <a href="category.html?type=succulents" class="cat-card-item">
+                    <img src="images/succulent.jpg" alt="Succulents & Cacti">
+                    <div class="cat-card-overlay">
+                        <h3>Succulents & Cacti</h3>
+                        <span>32 varieties available</span>
+                    </div>
+                </a>
+                <a href="category.html?type=air-purifying" class="cat-card-item">
+                    <img src="images/snake-plant.jpg" alt="Air Purifying">
+                    <div class="cat-card-overlay">
+                        <h3>Air Purifying</h3>
+                        <span>25 varieties available</span>
+                    </div>
+                </a>
+                <a href="category.html?type=statement" class="cat-card-item">
+                    <img src="images/fiddle-leaf.jpg" alt="Statement Plants">
+                    <div class="cat-card-overlay">
+                        <h3>Statement Greens</h3>
+                        <span>18 varieties available</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="section" id="features" style="background:#fafdf8;">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why Choose LeafOra</h2>
+                <p>We combine organic nursery care with effortless online ordering</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">&#128230;</div>
+                    <h3>Eco-Friendly Packaging</h3>
+                    <p>Specially engineered breathable boxes that keep your plant safe during transit.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128154;</div>
+                    <h3>Personalized Care Cards</h3>
+                    <p>Every plant comes with light, water, and soil instructions customized for Indian weather.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">&#128260;</div>
+                    <h3>7-Day Replacement</h3>
+                    <p>If your plant arrives unhappy or damaged, we replace it instantly with zero hassle.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Seller Customer Favorites Grid -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Customer Favorites</h2>
+                <p>Hand-picked plants our customers love the most</p>
+            </div>
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="images/monstera.jpg" alt="Monstera Deliciosa">
+                        <span class="product-badge">Best Seller</span>
+                    </div>
+                    <div class="product-info">
+                        <h3>Monstera Deliciosa</h3>
+                        <p class="product-desc">Iconic split-leaf tropical plant, living room favorite</p>
+                        <p class="product-price">&#8377; 1,299 <span style="font-size:0.85rem;text-decoration:line-through;color:#999;margin-left:6px;">&#8377;1,799</span></p>
+                        <button class="btn btn-primary btn-sm btn-full" onclick="addToCart('Monstera Deliciosa')">Add to Cart 🛒</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="images/snake-plant.jpg" alt="Snake Plant">
+                        <span class="product-badge alt">Air Purifier</span>
+                    </div>
+                    <div class="product-info">
+                        <h3>Snake Plant</h3>
+                        <p class="product-desc">Top NASA air purifier, almost impossible to kill</p>
+                        <p class="product-price">&#8377; 999 <span style="font-size:0.85rem;text-decoration:line-through;color:#999;margin-left:6px;">&#8377;1,299</span></p>
+                        <button class="btn btn-primary btn-sm btn-full" onclick="addToCart('Snake Plant')">Add to Cart 🛒</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="images/succulent.jpg" alt="Echeveria Succulent">
+                        <span class="product-badge gold">⭐ Top Rated</span>
+                    </div>
+                    <div class="product-info">
+                        <h3>Echeveria Succulent</h3>
+                        <p class="product-desc">Gorgeous rosette succulent, minimal watering needed</p>
+                        <p class="product-price">&#8377; 599 <span style="font-size:0.85rem;text-decoration:line-through;color:#999;margin-left:6px;">&#8377;799</span></p>
+                        <button class="btn btn-primary btn-sm btn-full" onclick="addToCart('Echeveria Succulent')">Add to Cart 🛒</button>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="images/fiddle-leaf.jpg" alt="Fiddle Leaf Fig">
+                    </div>
+                    <div class="product-info">
+                        <h3>Fiddle Leaf Fig</h3>
+                        <p class="product-desc">Dramatic statement plant with large glossy leaves</p>
+                        <p class="product-price">&#8377; 1,899 <span style="font-size:0.85rem;text-decoration:line-through;color:#999;margin-left:6px;">&#8377;2,499</span></p>
+                        <button class="btn btn-primary btn-sm btn-full" onclick="addToCart('Fiddle Leaf Fig')">Add to Cart 🛒</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <span class="logo-text">Leaf<span class="logo-highlight">Ora</span></span>
+                <p>Bringing Nature Home since 2026. India's trusted online plant nursery.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="index.html">Home</a>
+                <a href="category.html">All Plants</a>
+                <a href="cart.html">My Cart</a>
+            </div>
+            <div class="footer-col">
+                <h4>Account</h4>
+                <a href="login.html">Sign In</a>
+                <a href="register.html">Create Account</a>
+                <a href="forgot-password.html">Forgot Password</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <a href="#">hello@leafora.in</a>
+                <a href="#">+91 98765 43210</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 LeafOra. All rights reserved.</span>
+            <span>&#8377; Inclusive of all taxes</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <span>🛒</span>
+        <span id="toastMsg">Item added to cart!</span>
+    </div>
+
+    <script src="js/animations.js"></script>
+    <script>
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('navLinks').classList.toggle('active');
+        });
+
+        var cartCount = 0;
+        function addToCart(plantName) {
+            cartCount++;
+            var badge = document.getElementById('navCartCount');
+            badge.textContent = cartCount;
+            badge.style.display = 'inline-block';
+
+            var toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = 'Added "' + plantName + '" to your cart!';
+            toast.classList.add('show');
+
+            setTimeout(function() { toast.classList.remove('show'); }, 3000);
+        }
+
+        // 3D tilt effect
+        document.querySelectorAll('.product-card').forEach(function(card) {
+            card.addEventListener('mousemove', function(e) {
+                var r = this.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width - 0.5;
+                var y = (e.clientY - r.top) / r.height - 0.5;
+                this.style.transform = 'perspective(800px) rotateY(' + (x * 6) + 'deg) rotateX(' + (y * -6) + 'deg) translateY(-4px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateY(0deg)';
+            });
+        });
+    </script>
+</body>
+</html>

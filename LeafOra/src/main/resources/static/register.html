@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeafOra — Create Account</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            min-height:100vh; display:flex; align-items:center; justify-content:center;
+            font-family:var(--font-body); padding:20px; position:relative; overflow-x:hidden;
+            background: #dcefd4;
+        }
+
+        .bg-orb {
+            position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+            filter:blur(80px); animation:orbPulse 8s ease-in-out infinite alternate;
+        }
+        .bg-orb:nth-child(1) {
+            width:400px; height:400px; top:-120px; right:-80px;
+            background:rgba(82,183,136,0.12);
+        }
+        .bg-orb:nth-child(2) {
+            width:350px; height:350px; bottom:-100px; left:-100px;
+            background:rgba(45,138,94,0.08);
+            animation-delay:-3s;
+        }
+
+        .register-wrap {
+            display:flex; align-items:center; gap:60px;
+            max-width:1000px; width:100%; position:relative; z-index:2;
+            padding:40px 0; animation:wrapIn 0.8s ease-out;
+        }
+        @keyframes wrapIn {
+            0% { opacity:0; transform:translateY(20px); }
+            100% { opacity:1; transform:translateY(0); }
+        }
+
+        .brand-col { flex:1; max-width:400px; }
+        .brand-col .logo {
+            font-family:var(--font-hand); font-size:2.6rem;
+            color:#1a2a1a; margin-bottom:16px; text-decoration:none; display:inline-block;
+        }
+        .brand-col .logo em { color:#1a6b47; font-style:normal; }
+        .brand-col h1 {
+            font-family:var(--font-hand); font-size:2.8rem; color:#0a1a0a;
+            font-weight:400; margin-bottom:12px; line-height:1.15;
+        }
+        .brand-col p {
+            color:rgba(30,50,30,0.6); font-size:0.95rem; line-height:1.7; max-width:340px; margin-bottom:20px;
+        }
+        .brand-col .accent-line {
+            width:60px; height:2px; background:#52b788; margin-bottom:24px;
+        }
+
+        .card {
+            width:100%; max-width:460px;
+            background: #0d2818;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow:0 20px 60px rgba(0,0,0,0.2), 0 0 40px rgba(82,183,136,0.03);
+            border-radius:20px; padding:40px 36px;
+            position:relative; overflow:hidden;
+        }
+
+        .card h2 { color:#e8f5e9; font-size:1.6rem; font-weight:600; margin-bottom:4px; }
+        .card-subtitle { color:rgba(255,255,255,0.45); font-size:0.85rem; margin-bottom:20px; }
+
+        .input-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+        .input-group { margin-bottom:16px; }
+        .input-group label {
+            display:block; color:rgba(255,255,255,0.7); font-size:0.78rem;
+            font-weight:500; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;
+        }
+        .input-wrapper { position:relative; display:flex; align-items:center; }
+        .input-icon {
+            position:absolute; left:12px; font-size:1rem; color:rgba(255,255,255,0.35); pointer-events:none;
+        }
+        .input-wrapper input {
+            width:100%; padding:10px 12px 10px 38px; background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:#ffffff;
+            font-size:0.88rem; transition:all 0.25s ease;
+        }
+        .input-wrapper input:focus {
+            outline:none; background:rgba(255,255,255,0.08); border-color:#52b788;
+            box-shadow:0 0 0 3px rgba(82,183,136,0.15);
+        }
+        .toggle-password {
+            position:absolute; right:10px; background:none; border:none; color:rgba(255,255,255,0.4);
+            cursor:pointer; font-size:0.9rem; padding:4px; transition:color 0.2s ease;
+        }
+        .toggle-password:hover { color:#52b788; }
+
+        .btn-primary-submit {
+            width:100%; padding:13px; background:linear-gradient(135deg, #2d6a4f, #52b788);
+            border:none; border-radius:10px; color:#ffffff; font-size:0.92rem; font-weight:600;
+            cursor:pointer; transition:all 0.3s ease; display:flex; align-items:center; justify-content:center; gap:8px;
+            box-shadow:0 4px 15px rgba(45,106,79,0.3); margin-top:10px;
+        }
+        .btn-primary-submit:hover {
+            background:linear-gradient(135deg, #1b4332, #40916c);
+            box-shadow:0 6px 20px rgba(82,183,136,0.35); transform:translateY(-1px);
+        }
+
+        .alert-box {
+            padding:10px 14px; border-radius:10px; font-size:0.82rem; margin-bottom:16px; display:none;
+        }
+        .alert-box.success { background:rgba(82,183,136,0.15); border:1px solid #52b788; color:#74c69d; }
+        .alert-box.error { background:rgba(239,68,68,0.15); border:1px solid #ef4444; color:#fca5a5; }
+
+        .field-error { color:#fca5a5; font-size:0.72rem; margin-top:4px; display:block; }
+
+        .card-footer-text {
+            text-align:center; font-size:0.82rem; color:rgba(255,255,255,0.45); margin-top:20px;
+        }
+        .card-footer-text a { color:#52b788; font-weight:600; text-decoration:none; }
+
+        @media (max-width: 768px) {
+            .register-wrap { flex-direction:column; gap:30px; }
+            .input-grid { grid-template-columns:1fr; }
+            .brand-col { text-align:center; }
+            .brand-col p { margin:0 auto 20px; }
+            .brand-col .accent-line { margin:0 auto 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+
+    <div class="register-wrap">
+        <div class="brand-col">
+            <a href="index.html" class="logo">
+                <span>&#127793;</span> Leaf<em>Ora</em>
+            </a>
+            <div class="accent-line"></div>
+            <h1>Start Your Plant Journey</h1>
+            <p>Create a free LeafOra account to order fresh indoor plants, track delivery status, and get personalized care guides.</p>
+        </div>
+
+        <div class="card">
+            <h2>Create Account</h2>
+            <p class="card-subtitle">Fill in your details to get started</p>
+
+            <div id="registerAlert" class="alert-box"></div>
+
+            <form id="registerForm" novalidate>
+                <div class="input-group">
+                    <label for="name">Full Name</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">&#128100;</span>
+                        <input type="text" id="name" name="name" placeholder="John Doe" required>
+                    </div>
+                    <span class="field-error" id="nameError"></span>
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">&#9993;</span>
+                            <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                        </div>
+                        <span class="field-error" id="emailError"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="mobile">Mobile Number</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">&#128241;</span>
+                            <input type="tel" id="mobile" name="mobile" placeholder="9876543210" required>
+                        </div>
+                        <span class="field-error" id="mobileError"></span>
+                    </div>
+                </div>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">&#128274;</span>
+                            <input type="password" id="password" name="password" placeholder="Create password" required>
+                            <button type="button" class="toggle-password" target="password">&#128065;</button>
+                        </div>
+                        <div class="password-strength" id="regStrength" style="margin-top:4px;">
+                            <div class="strength-bar" style="height:3px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;">
+                                <div class="strength-fill" id="regStrengthFill" style="height:100%;width:0%;transition:all 0.3s ease;"></div>
+                            </div>
+                        </div>
+                        <span class="field-error" id="passwordError"></span>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">&#128274;</span>
+                            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Re-enter password" required>
+                            <button type="button" class="toggle-password" target="confirmPassword">&#128065;</button>
+                        </div>
+                        <span class="field-error" id="confirmPasswordError"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-submit" id="registerBtn">
+                    <span class="btn-text">Create Account</span>
+                    <span class="btn-loader" style="display:none;">Creating account...</span>
+                </button>
+
+                <div class="card-footer-text">
+                    Already have an account? <a href="login.html">Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/validation.js"></script>
+    <script src="js/password-toggle.js"></script>
+    <script src="js/password-strength.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        function showAlert(alertEl, status, message) {
+            alertEl.className = 'alert-box ' + (status === 'success' ? 'success' : 'error');
+            alertEl.textContent = message;
+            alertEl.style.display = 'block';
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.field-error').forEach(e => e.textContent = '');
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearErrors();
+
+            if (typeof validateRegisterForm === 'function' && !validateRegisterForm()) return;
+
+            const btn = document.getElementById('registerBtn');
+            const alert = document.getElementById('registerAlert');
+            btn.querySelector('.btn-text').style.display = 'none';
+            btn.querySelector('.btn-loader').style.display = 'inline-block';
+            btn.disabled = true;
+
+            const formData = new FormData(this);
+            try {
+                const response = await fetch('Register', { method: 'POST', body: formData });
+                const data = await response.json();
+                showAlert(alert, data.status, data.message);
+                if (data.status === 'success') {
+                    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+                }
+            } catch (err) {
+                showAlert(alert, 'error', 'Connection error.');
+            } finally {
+                btn.querySelector('.btn-text').style.display = 'inline';
+                btn.querySelector('.btn-loader').style.display = 'none';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

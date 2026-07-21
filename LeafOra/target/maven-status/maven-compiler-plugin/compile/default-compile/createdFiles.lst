@@ -1,0 +1,16 @@
+com\leafora\controller\UserController.class
+com\leafora\controller\ResetPasswordController.class
+com\leafora\util\OTPGenerator$OTPData.class
+com\leafora\controller\VerifyOtpController.class
+com\leafora\controller\ForgotPasswordController.class
+com\leafora\util\PasswordUtil.class
+com\leafora\service\EmailService.class
+com\leafora\controller\LogoutController.class
+com\leafora\repository\UserRepository.class
+com\leafora\model\User.class
+com\leafora\LeafOraApplication.class
+com\leafora\service\UserService.class
+com\leafora\controller\ChangePasswordController.class
+com\leafora\controller\LoginController.class
+com\leafora\util\OTPGenerator.class
+com\leafora\controller\RegisterController.class
